@@ -1,0 +1,43 @@
+{
+"149": [
+"pushl",
+"pushw"
+],
+"118": [
+"pushl",
+"pushb"
+],
+"203": [
+"pushl",
+"pushw",
+"pushs"
+],
+"147": [
+"pushl"
+],
+"80": [
+"pushl",
+"pushs"
+],
+"214": [
+"pushs"
+],
+"81": [
+"pushb",
+"pushs"
+],
+"549": [
+"pushr",
+"pushb"
+],
+"84": [
+"pushl"
+],
+"570": [
+"pushr",
+"pushb"
+],
+"91": [
+"pushs"
+]
+}
