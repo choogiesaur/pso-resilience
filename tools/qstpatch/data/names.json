@@ -56,5 +56,7 @@
 "53": "ujmpi_<",
 "57": "ujmpi_>=",
 "50": "jmp_>",
-"62": "jmp_<="
+"62": "jmp_<=",
+"590": "item_get_full",
+"591": "item_create_full"
 }

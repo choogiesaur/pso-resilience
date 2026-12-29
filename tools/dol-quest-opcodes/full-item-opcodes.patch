@@ -1,0 +1,116 @@
+diff --git a/include/pso/quest/QuestOpcodeTables.h b/include/pso/quest/QuestOpcodeTables.h
+index 44e045a9f..893ca9e49 100644
+--- a/include/pso/quest/QuestOpcodeTables.h
++++ b/include/pso/quest/QuestOpcodeTables.h
+@@ -138,6 +138,9 @@ void qst_op_sin();
+ void qst_op_cos();
+ void qst_op_tan();
+ void qst_op_has_ep3_save_file();
++// Resilience mod: full 16-byte item copy opcodes (F9 4E / F9 4F).
++void qst_op_item_get_full();
++void qst_op_item_create_full(u8 regs, u8 dst);
+ void qst_op_olga_flow_is_dead(u8 reg);
+ void qst_op_initial_floor();
+ void qst_op_get_guildcard_num();
+diff --git a/src/pso/quest/QuestOpcodeHandlers.cpp b/src/pso/quest/QuestOpcodeHandlers.cpp
+index e04da4c48..2a9359d26 100644
+--- a/src/pso/quest/QuestOpcodeHandlers.cpp
++++ b/src/pso/quest/QuestOpcodeHandlers.cpp
+@@ -770,8 +770,8 @@ QuestOpcodeEntry qst_opcode_table[QUEST_OPCODE_COUNT] = {
+     { qst_getargs_u8, (QuestOpcodeHandler)qst_op_particle_effect_nc },
+     { qst_getargs_u8, (QuestOpcodeHandler)qst_op_player_effect_nc },
+     { qst_getargs_void_reset, qst_op_has_ep3_save_file },
+-    { 0, 0 },
+-    { 0, 0 },
++    { qst_getargs_void_reset, qst_op_item_get_full },                   // 0x24E (F9 4E) mod
++    { qst_getargs_u8_u8, (QuestOpcodeHandler)qst_op_item_create_full }, // 0x24F (F9 4F) mod
+     { 0, 0 },
+     { 0, 0 },
+     { 0, 0 },
+@@ -3054,6 +3054,86 @@ void qst_op_pl_add_item2(u8 regs, u8 dst) {
+     }
+ }
+ 
++// ------------------------------------------------------------------
++// Resilience mod opcodes: full item copy (all 16 payload bytes).
++//
++// The stock get_item_info / pl_add_item2 opcodes only transfer the 12
++// data1 bytes, so an item's 4 data2 bytes (a mag's photon-blast flags,
++// synchro, IQ and colour; a shop item's price; a sealed item's seconds;
++// etc.) are lost on a read-then-recreate "duplicate". These two opcodes
++// carry all 16 bytes through the engine's own per-class (de)serialiser,
++// so they work for every item class and need no RAM addresses.
++//
++//   item_get_full    (F9 4E) void_reset: args = item_id, dst_reg.
++//                    Writes dst_reg[0..11] = data1, dst_reg[12..15] = data2.
++//                    Writes dst_reg[0] = -1 if the item id was not found.
++//   item_create_full (F9 4F) u8_u8: regs, dst.
++//                    Reads regs[0..11] -> data1, regs[12..15] -> data2,
++//                    creates the item, dst = new item id (-1 on failure).
++// ------------------------------------------------------------------
++void qst_op_item_get_full() {
++    s32 r;
++    TItem *item;
++    TItemData d;
++    r = qst_args[1].i;
++    item = find_item_by_id(qst_args[0].i);
++    if (item != NULL) {
++        item->copy_to_item_data(&d);
++        qst_registers[r++].i = d.data1.data_u8[0];
++        qst_registers[r++].i = d.data1.data_u8[1];
++        qst_registers[r++].i = d.data1.data_u8[2];
++        qst_registers[r++].i = d.data1.data_u8[3];
++        qst_registers[r++].i = d.data1.data_u8[4];
++        qst_registers[r++].i = d.data1.data_u8[5];
++        qst_registers[r++].i = d.data1.data_u8[6];
++        qst_registers[r++].i = d.data1.data_u8[7];
++        qst_registers[r++].i = d.data1.data_u8[8];
++        qst_registers[r++].i = d.data1.data_u8[9];
++        qst_registers[r++].i = d.data1.data_u8[10];
++        qst_registers[r++].i = d.data1.data_u8[11];
++        qst_registers[r++].i = d.data2.data_u8[0];
++        qst_registers[r++].i = d.data2.data_u8[1];
++        qst_registers[r++].i = d.data2.data_u8[2];
++        qst_registers[r++].i = d.data2.data_u8[3];
++    } else {
++        qst_registers[r].i = -1;
++    }
++}
++
++void qst_op_item_create_full(u8 regs, u8 dst) {
++    TItemData item;
++    TObjPlayer *player;
++    player = get_player_by_client_id(local_client_id);
++    if (player != NULL) {
++        item.init();
++        item.data1.data_u8[0] = qst_registers[regs++].i;
++        item.data1.data_u8[1] = qst_registers[regs++].i;
++        item.data1.data_u8[2] = qst_registers[regs++].i;
++        item.data1.data_u8[3] = qst_registers[regs++].i;
++        item.data1.data_u8[4] = qst_registers[regs++].i;
++        item.data1.data_u8[5] = qst_registers[regs++].i;
++        item.data1.data_u8[6] = qst_registers[regs++].i;
++        item.data1.data_u8[7] = qst_registers[regs++].i;
++        item.data1.data_u8[8] = qst_registers[regs++].i;
++        item.data1.data_u8[9] = qst_registers[regs++].i;
++        item.data1.data_u8[10] = qst_registers[regs++].i;
++        item.data1.data_u8[11] = qst_registers[regs++].i;
++        item.data2.data_u8[0] = qst_registers[regs++].i;
++        item.data2.data_u8[1] = qst_registers[regs++].i;
++        item.data2.data_u8[2] = qst_registers[regs++].i;
++        item.data2.data_u8[3] = qst_registers[regs].i;
++        item.id = advance_item_id_counter(local_client_id);
++        if (player->can_inventory_accept_item(&item) > 0) {
++            player->request_inventory_item(&item);
++            qst_registers[dst].i = item.id;
++        } else {
++            qst_registers[dst].i = -1;
++        }
++    } else {
++        qst_registers[dst].i = -1;
++    }
++}
++
+ void qst_op_pl_sub_item(u8 src, u8 dst) {
+     TItemData item;
+     TObjPlayer *player;
