@@ -5,8 +5,8 @@ Gameplay enhancement / modification project for *Phantasy Star Online Episodes I
 - Custom quests!
 - Custom enemies!
 - Increased experience gain rates
-- Relaxed drop rates for ultra-uber rares
-- Unobtainable items enabled
+- Relaxed drop rates for uber-rares
+- Unobtainable items made obtainable
 - Online-only items dispersed through offline play
 
 This project has been on hold for some time but I hope to get back to it soon. Please delve through my notes section to see my findings!
@@ -17,12 +17,8 @@ Pull requests for any of my PSO work are welcome :)
 
 ## Current EXP rates:
 ```
-EP 1: Complete
-TODO: EP 2
-Normal: x3 EXP
-Hard: X2.5 EXP
-Very Hard: X2.25 EXP
-Ultimate: X2 EXP
+EP1&2 Offline: 1.5x
+TODO: Determine a comfortable exp spread across difficulties for offline play
 ```
 ## Videos:
 [Custom Item Mod 1 - Crimson Assassin's Sabers](https://www.youtube.com/watch?v=hz6xePR5fhw)
