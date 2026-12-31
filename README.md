@@ -37,4 +37,7 @@ Ultimate: X2 EXP
 [![Snowy Forest Mod Demo on Youtube](https://img.youtube.com/vi/0QMon83GWyE/0.jpg)](https://www.youtube.com/watch?v=0QMon83GWyE)
    - Click here for installable Snowy Forest 0.1: https://github.com/choogiesaur/pso-resilience/releases/tag/v0.1-alpha
 
+## Demo of Crimson Assassin's Sabers mod on YouTube:
+[![Crimson Assassin's Sabers Mod Demo on Youtube](https://raw.githubusercontent.com/choogiesaur/pso-resilience/refs/heads/main/resources/crimson_assassin_sabers_thumb.png)](https://www.youtube.com/watch?v=hz6xePR5fhw)
+
 [![ko-fi](https://www.ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T6T41O9SO)
